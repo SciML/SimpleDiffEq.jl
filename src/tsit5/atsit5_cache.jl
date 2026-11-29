@@ -46,7 +46,7 @@ function _build_atsit5_caches(::Type{T}) where {T}
     )
 
     btildes = SVector{7, T}(
-        convert(T, -0.00178001105222577714),
+        convert(T, -0.0017800110522257714),
         convert(T, -0.0008164344596567469),
         convert(T, 0.007880878010261995),
         convert(T, -0.1447110071732629),
