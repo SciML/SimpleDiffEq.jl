@@ -260,3 +260,49 @@ sol = solve(prob, Tsit5(), reltol = 1.0e-9, abstol = 1.0e-9, save_everystep = fa
 sol1 = solve(prob, SimpleATsit5(), reltol = 1.0e-9, abstol = 1.0e-9, save_everystep = false)
 @test sol.u ≈ sol1.u atol = 1.0e-5
 @test sol.t ≈ sol1.t
+
+@testset "SimpleATsit5 btilde1 matches public Tsit5 reference" begin
+    unit_stage1_oop(u, p, t) = SVector(iszero(t) ? one(eltype(u)) : zero(eltype(u)))
+    function unit_stage1_iip(du, u, p, t)
+        du[1] = iszero(t) ? one(eltype(du)) : zero(eltype(du))
+        return nothing
+    end
+
+    # Capture Tsit5's first-stage error weight at high precision via public solver hooks.
+    ref64 = setprecision(BigFloat, 256) do
+        captured = Ref(BigFloat(0))
+        prob = ODEProblem(unit_stage1_oop, SVector(BigFloat(0)), (BigFloat(0), BigFloat(1)))
+        integ = init(
+            prob, Tsit5(); dt = BigFloat(1), abstol = BigFloat(1), reltol = BigFloat(0),
+            internalnorm = (u, t) -> (captured[] = u[1]; abs(u[1]))
+        )
+        step!(integ)
+        return Float64(captured[])
+    end
+
+    prob_oop = ODEProblem(unit_stage1_oop, SVector(0.0), (0.0, 1.0))
+    prob_iip = ODEProblem(unit_stage1_iip, [0.0], (0.0, 1.0))
+
+    for prob in (prob_oop, prob_iip)
+        captured = Ref(NaN)
+        integ = init(
+            prob, SimpleATsit5(); dt = 1.0, abstol = 1.0, reltol = 0.0,
+            internalnorm = (u, t) -> (captured[] = u[1]; abs(u[1]))
+        )
+        step!(integ)
+        @test captured[] == ref64
+    end
+
+    tol = nextfloat(abs(ref64))
+    for (alg, prob) in (
+            (SimpleATsit5(), prob_oop),
+            (SimpleATsit5(), prob_iip),
+            (GPUSimpleATsit5(), prob_oop),
+        )
+        sol = solve(prob, alg; dt = 1.0, abstol = tol, reltol = 0.0)
+        @test sol.t[2] == 1.0
+    end
+    @test solve(
+        prob_oop, GPUSimpleATsit5(); dt = 1.0, abstol = prevfloat(abs(ref64)), reltol = 0.0
+    ).t[2] < 1.0
+end
