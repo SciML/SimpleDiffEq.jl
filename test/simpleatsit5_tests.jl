@@ -261,6 +261,16 @@ sol1 = solve(prob, SimpleATsit5(), reltol = 1.0e-9, abstol = 1.0e-9, save_everys
 @test sol.u ≈ sol1.u atol = 1.0e-5
 @test sol.t ≈ sol1.t
 
+# The Float64 tableau must be the correct rounding of the high-precision Tsit5 tableau.
+@testset "SimpleATsit5 tableau matches Tsit5 at high precision" begin
+    cs, as, btildes, _ = SimpleDiffEq._build_atsit5_caches(Float64)
+    tab = OrdinaryDiffEqTsit5.Tsit5ConstantCacheActual(BigFloat, BigFloat)
+    ref(names) = [Float64(getfield(tab, n)) for n in names]
+    @test collect(cs) == ref(Symbol.("c", 1:6))
+    @test collect(as) == ref([Symbol("a", i, j) for i in 2:7 for j in 1:(i - 1)])
+    @test collect(btildes) == ref(Symbol.("btilde", 1:7))
+end
+
 @testset "SimpleATsit5 btilde1 matches public Tsit5 reference" begin
     unit_stage1_oop(u, p, t) = SVector(iszero(t) ? one(eltype(u)) : zero(eltype(u)))
     function unit_stage1_iip(du, u, p, t)
