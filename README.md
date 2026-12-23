@@ -1,8 +1,8 @@
 # SimpleDiffEq.jl
 
-[![Build Status](https://github.com/SciML/SimpleDiffEq.jl/workflows/CI/badge.svg)](https://github.com/SciML/SimpleDiffEq.jl/actions?query=workflow%3ACI)
+[![Build Status](https://github.com/SciML/SimpleDiffEq.jl/actions/workflows/Tests.yml/badge.svg)](https://github.com/SciML/SimpleDiffEq.jl/actions/workflows/Tests.yml)
 [![Coverage Status](https://coveralls.io/repos/SciML/SimpleDiffEq.jl/badge.svg?branch=master&service=github)](https://coveralls.io/github/SciML/SimpleDiffEq.jl?branch=master)
-[![codecov.io](http://codecov.io/github/SciML/SimpleDiffEq.jl/coverage.svg?branch=master)](http://codecov.io/github/SciML/SimpleDiffEq.jl?branch=master)
+[![codecov.io](https://codecov.io/gh/SciML/SimpleDiffEq.jl/coverage.svg?branch=master)](https://codecov.io/gh/SciML/SimpleDiffEq.jl?branch=master)
 
 SimpleDiffEq.jl is a library of basic differential equation solvers. They are
 the "no-cruft" versions of the solvers which don't and won't ever support
