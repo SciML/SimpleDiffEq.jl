@@ -32,9 +32,8 @@ module SimpleDiffEq
         qmin = T(1 / 5)
         gamma = T(9 / 10)
         qoldinit = T(1.0e-4)
-        qold = qoldinit
 
-        return beta1, beta2, qmax, qmin, gamma, qoldinit, qold
+        return beta1, beta2, qmax, qmin, gamma, qoldinit
     end
 
     include("functionmap.jl")
