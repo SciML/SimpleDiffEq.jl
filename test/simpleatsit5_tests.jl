@@ -261,6 +261,24 @@ sol1 = solve(prob, SimpleATsit5(), reltol = 1.0e-9, abstol = 1.0e-9, save_everys
 @test sol.u ≈ sol1.u atol = 1.0e-5
 @test sol.t ≈ sol1.t
 
+@testset "SimpleATsit5 saveat with runtime-sized time grids" begin
+    decay(u, p, t) = -u
+    function decay!(du, u, p, t)
+        du .= -u
+        return nothing
+    end
+
+    for (rhs, u0) in ((decay, SVector(1.0, 2.0)), (decay, [1.0, 2.0]), (decay!, [1.0, 2.0]))
+        prob = ODEProblem(rhs, u0, (0.0, 1.0))
+        for times in (collect(range(0.0, 1.0; length = 11)), collect(range(0.01, 1.0; length = 101)))
+            sol = solve(prob, SimpleATsit5(); saveat = times, abstol = 1.0e-9, reltol = 1.0e-9)
+            @test sol.t == times
+            @test sol.u isa Vector{typeof(u0)}
+            @test all(isapprox(sol.u[i], exp(-times[i]) * u0; rtol = 1.0e-7) for i in eachindex(times))
+        end
+    end
+end
+
 @testset "SimpleATsit5 btilde1 matches public Tsit5 reference" begin
     unit_stage1_oop(u, p, t) = SVector(iszero(t) ? one(eltype(u)) : zero(eltype(u)))
     function unit_stage1_iip(du, u, p, t)
