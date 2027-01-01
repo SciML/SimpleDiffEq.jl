@@ -310,8 +310,7 @@ SciMLBase.isadaptive(alg::GPUSimpleAVern7) = true
     tspan = prob.tspan
     f = prob.f
     p = prob.p
-    beta1, beta2, qmax, qmin, gamma, qoldinit,
-        _ = build_adaptive_controller_cache(eltype(u0))
+    beta1, beta2, qmax, qmin, gamma, qoldinit = build_adaptive_controller_cache(eltype(u0))
 
     t = tspan[1]
     tf = prob.tspan[2]
