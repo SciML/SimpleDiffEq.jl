@@ -64,4 +64,11 @@ using Test
         rep = JET.report_opt(DiffEqBase.step!, (typeof(integ_iip),))
         @test length(JET.get_reports(rep)) == 0
     end
+
+    @testset "SimpleATsit5 saveat type stability" begin
+        times = [0.0, 0.25, 1.0]
+        JET.@test_opt target_modules = (SimpleDiffEq,) DiffEqBase.__solve(
+            prob_iip, SimpleATsit5(); saveat = times
+        )
+    end
 end

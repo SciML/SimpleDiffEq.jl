@@ -125,7 +125,7 @@ function SciMLBase.__solve(
         push!(us, recursivecopy(u0))
     else
         ts = saveat
-        us = MVector{Int(length(ts)), typeof(u0)}(undef)
+        us = Vector{typeof(u0)}(undef, length(ts))
         if prob.tspan[1] == ts[1]
             cur_t += 1
             us[1] = u0
@@ -147,7 +147,9 @@ function SciMLBase.__solve(
                 if !isinplace(prob)
                     us[cur_t] = integ(ts[cur_t])
                 else
-                    integ(us[cur_t], ts[cur_t])
+                    u = similar(integ.u)
+                    integ(u, ts[cur_t])
+                    us[cur_t] = u
                 end
                 cur_t += 1
             end
