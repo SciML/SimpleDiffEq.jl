@@ -299,6 +299,10 @@ end
     return nothing
 end
 
+# Round the stage-five increment before adding it to the state in both OOP
+# solvers. An outer muladd can contract differently in the two stepping loops.
+@inline _tsit5_stage5_state(uprev, dt, increment) = uprev + dt * increment
+
 # OOP version for vectors and matrices
 @inline @muladd function DiffEqBase.step!(integ::ST5I{false, S, T}) where {T, S}
     c1, c2, c3, c4, c5, c6 = integ.cs
@@ -326,7 +330,7 @@ end
     k3 = f(tmp, p, t + c2 * dt)
     tmp = uprev + dt * (a41 * k1 + a42 * k2 + a43 * k3)
     k4 = f(tmp, p, t + c3 * dt)
-    tmp = uprev + dt * (a51 * k1 + a52 * k2 + a53 * k3 + a54 * k4)
+    tmp = _tsit5_stage5_state(uprev, dt, a51 * k1 + a52 * k2 + a53 * k3 + a54 * k4)
     k5 = f(tmp, p, t + c4 * dt)
     tmp = uprev + dt * (a61 * k1 + a62 * k2 + a63 * k3 + a64 * k4 + a65 * k5)
     k6 = f(tmp, p, t + dt)

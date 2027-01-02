@@ -56,6 +56,8 @@ sol2 = solve(odeoop, GPUSimpleTsit5(), dt = dt)
 sol3 = solve(odeoop, GPUSimpleTsit5(), dt = dt, save_everystep = false)
 sol4 = solve(odeoop, GPUSimpleTsit5(), dt = dt, saveat = [5.0, 100.0])
 
+# Check agreement before the chaotic trajectory amplifies roundoff.
+@test sol.u[1:14] == sol2.u[1:14]
 @test sol.u ≈ sol2.u
 @test sol.t ≈ sol2.t
 

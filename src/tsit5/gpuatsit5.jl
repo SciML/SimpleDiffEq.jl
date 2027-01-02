@@ -102,7 +102,7 @@ export GPUSimpleTsit5
         k3 = f(tmp, p, t + c2 * dt)
         tmp = uprev + dt * (a41 * k1 + a42 * k2 + a43 * k3)
         k4 = f(tmp, p, t + c3 * dt)
-        tmp = uprev + dt * (a51 * k1 + a52 * k2 + a53 * k3 + a54 * k4)
+        tmp = _tsit5_stage5_state(uprev, dt, a51 * k1 + a52 * k2 + a53 * k3 + a54 * k4)
         k5 = f(tmp, p, t + c4 * dt)
         tmp = uprev + dt * (a61 * k1 + a62 * k2 + a63 * k3 + a64 * k4 + a65 * k5)
         k6 = f(tmp, p, t + dt)
